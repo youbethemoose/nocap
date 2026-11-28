@@ -22,12 +22,13 @@ fi
 
 cat <<'EOF'
 
-NoCap is running. Three things to do once on this Mac:
+NoCap is running and will start at login. Two things to do once on this Mac:
 
   1. If macOS asks to let NoCap access a folder, click Allow.
   2. Send screenshots to their own folder: press Shift-Command-5, click Options,
      choose "Other Location...", and pick (or create) Documents/Screenshots.
      NoCap follows whatever folder you choose there.
-  3. To start NoCap at login, right-click its tab in the bottom-left corner and
-     tick "Open at Login".
+
+To stop it starting at login, right-click its tab in the bottom-left corner and
+untick "Open at Login".
 EOF

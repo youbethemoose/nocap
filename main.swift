@@ -631,7 +631,7 @@ final class Drawer: NSObject {
         m.addItem(withTitle: "Open Screenshots Folder", action: #selector(showFolder), keyEquivalent: "").target = self
         let login = m.addItem(withTitle: "Open at Login", action: #selector(toggleLogin), keyEquivalent: "")
         login.target = self
-        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        login.state = LoginItem.isOn ? .on : .off
         m.addItem(.separator())
         m.addItem(withTitle: "Quit NoCap", action: #selector(quit), keyEquivalent: "").target = self
         return m
@@ -646,18 +646,59 @@ final class Drawer: NSObject {
     }
 
     @objc private func toggleLogin() {
-        do {
-            if SMAppService.mainApp.status == .enabled {
-                try SMAppService.mainApp.unregister()
-            } else {
-                try SMAppService.mainApp.register()
-            }
-        } catch {
-            NSLog("NoCap: login item change failed: \(error.localizedDescription)")
-        }
+        LoginItem.set(!LoginItem.isOn)
+        UserDefaults.standard.set(true, forKey: LoginItem.chosenKey)
     }
 
     @objc private func quit() { NSApp.terminate(nil) }
+}
+
+// MARK: - Open at login
+
+/// Starts NoCap at login with a small launch agent in ~/Library/LaunchAgents.
+/// On by default; the "Open at Login" menu item removes or restores it.
+enum LoginItem {
+    static let label = "local.nocap.NoCap.login"
+    static let chosenKey = "loginChosen"
+    static var plist: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/LaunchAgents/\(label).plist")
+    }
+    static var isOn: Bool { FileManager.default.fileExists(atPath: plist.path) }
+
+    static func set(_ on: Bool) {
+        let fm = FileManager.default
+        guard on else {
+            try? fm.removeItem(at: plist)       // NoCap's own settings file, nothing else
+            return
+        }
+        let app = Bundle.main.bundlePath
+        guard app.hasSuffix(".app") else { return }
+        let dict: [String: Any] = [
+            "Label": label,
+            "ProgramArguments": ["/usr/bin/open", "-g", app],
+            "RunAtLoad": true,
+        ]
+        do {
+            try fm.createDirectory(at: plist.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let data = try PropertyListSerialization.data(fromPropertyList: dict, format: .xml, options: 0)
+            try data.write(to: plist, options: .atomic)
+        } catch {
+            NSLog("NoCap: could not set open at login: \(error.localizedDescription)")
+        }
+    }
+
+    /// First run: turn it on. Later runs: keep the app path current, respect an unticked menu item.
+    static func setUp() {
+        let d = UserDefaults.standard
+        if !d.bool(forKey: chosenKey) {
+            try? SMAppService.mainApp.unregister()   // older builds used this; avoid a double entry
+            set(true)
+            d.set(true, forKey: chosenKey)
+        } else if isOn {
+            set(true)
+        }
+    }
 }
 
 // MARK: - App
@@ -673,6 +714,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.terminate(nil)
             return
         }
+        LoginItem.setUp()
         drawer = Drawer()
     }
 }

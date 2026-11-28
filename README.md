@@ -27,7 +27,8 @@ Then, once per Mac:
 
 1. If macOS asks to let NoCap access a folder, click **Allow**.
 2. Press ⇧⌘5, click **Options**, choose **Other Location…**, and pick `Documents/Screenshots` (create it if needed). NoCap follows whatever folder is chosen there. Setting it from the command line with `defaults write` is ignored by current macOS.
-3. Right-click NoCap's tab and tick **Open at Login**.
+
+NoCap starts at login on its own. To stop that, right-click its tab and untick **Open at Login**.
 
 ## Update
 
@@ -39,7 +40,7 @@ macOS treats each new build as a new app, so it asks for folder access again aft
 
 ## Uninstall
 
-Right-click the tab and choose Quit, then delete `~/Applications/NoCap.app`.
+Right-click the tab, untick **Open at Login**, choose Quit, then delete `~/Applications/NoCap.app`.
 
 ## Safety rules
 
@@ -54,5 +55,6 @@ The only thing NoCap ever does to a file is move it to the Trash, and only when 
 
 - `main.swift`: the whole app (AppKit, no dependencies)
 - `Info.plist`: bundle settings
+- `AppIcon.icns`, `make-icon.swift`: the app icon and the script that draws it
 - `build.sh`: builds the app; `./build.sh install` also installs and launches it
 - `install.sh`: checks requirements, then runs `./build.sh install`
