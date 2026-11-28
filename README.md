@@ -14,12 +14,11 @@ NoCap stays out of the screenshots it collects, has no Dock or menu bar icon, an
 
 - macOS 26 or later (it uses Liquid Glass)
 - Apple's Command Line Tools. On a Mac that has never had them, macOS offers to install them the first time `git` or the install script runs. Let that finish (a few minutes), then run the command again.
-- The GitHub CLI, signed in to the account that owns this private repo: install it from https://cli.github.com (or `brew install gh`), then run `gh auth login` once.
 
 ## Install on a Mac
 
 ```bash
-gh repo clone youbethemoose/nocap && cd nocap && ./install.sh
+git clone https://github.com/youbethemoose/nocap.git && cd nocap && ./install.sh
 ```
 
 The script builds NoCap on that Mac, copies it to `~/Applications/NoCap.app`, and launches it. Because it is built locally, macOS does not block it as an unidentified download. If NoCap is already running, the script quits it and starts the new copy.
